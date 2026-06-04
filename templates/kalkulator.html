@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Kalkulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #e8f5e9;
+            overflow: hidden;
+        }
+
+        /* Background blob kreatif */
+        body::before {
+            content: '';
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, #b2dfdb 0%, transparent 70%);
+            top: -100px;
+            left: -100px;
+            z-index: 0;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, #c8e6c9 0%, transparent 70%);
+            bottom: -100px;
+            right: -100px;
+            z-index: 0;
+        }
+
+        .kalkulator {
+            position: relative;
+            z-index: 1;
+            width: 300px;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 8px 8px 0px #2d4a3e,
+                        0 20px 40px rgba(0,0,0,0.2);
+            border: 2px solid #2d4a3e;
+        }
+
+        /* Layar */
+        .layar {
+            background: #f5f0e8;
+            padding: 25px 25px 15px;
+            text-align: right;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .layar #ekspresi {
+            font-size: 14px;
+            color: #999;
+            min-height: 20px;
+            margin-bottom: 5px;
+        }
+
+        .layar #tampilan {
+            font-size: 48px;
+            font-weight: 800;
+            color: #1a1a1a;
+            min-height: 60px;
+            word-break: break-all;
+            line-height: 1;
+        }
+
+        /* Area tombol */
+        .area-tombol {
+            background: #a8d5c2;
+            padding: 20px;
+        }
+
+        .tombol-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .tombol {
+            background: #f5f0e8;
+            border: 2px solid #2d4a3e;
+            border-radius: 14px;
+            padding: 16px 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            color: #1a1a1a;
+            box-shadow: 3px 3px 0px #2d4a3e;
+            transition: 0.1s;
+            letter-spacing: 0.5px;
+        }
+
+        .tombol:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #2d4a3e;
+        }
+
+        .tombol:hover {
+            background: #ede8df;
+        }
+
+        .tombol.operator {
+            color: #2d6a4f;
+        }
+
+        .tombol.hasil {
+            grid-column: span 2;
+            background: #f5f0e8;
+            color: #1a1a1a;
+            letter-spacing: 1px;
+        }
+
+        .tombol.hasil:hover {
+            background: #ede8df;
+        }
+
+        /* Floating dekorasi */
+        .deko {
+            position: fixed;
+            border-radius: 50%;
+            z-index: 0;
+            opacity: 0.3;
+        }
+        .deko1 {
+            width: 80px; height: 80px;
+            background: #80cbc4;
+            top: 10%; left: 10%;
+            animation: float 6s ease-in-out infinite;
+        }
+        .deko2 {
+            width: 50px; height: 50px;
+            background: #a5d6a7;
+            top: 70%; left: 15%;
+            animation: float 8s ease-in-out infinite reverse;
+        }
+        .deko3 {
+            width: 100px; height: 100px;
+            background: #b2dfdb;
+            top: 20%; right: 10%;
+            animation: float 7s ease-in-out infinite;
+        }
+        .deko4 {
+            width: 60px; height: 60px;
+            background: #80cbc4;
+            bottom: 15%; right: 20%;
+            animation: float 5s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Dekorasi background -->
+    <div class="deko deko1"></div>
+    <div class="deko deko2"></div>
+    <div class="deko deko3"></div>
+    <div class="deko deko4"></div>
+
+    <div class="kalkulator">
+        <!-- Layar -->
+        <div class="layar">
+            <div id="ekspresi">{{.Ekspresi}}</div>
+            <div id="tampilan">{{if .Hasil}}{{.Hasil}}{{else}}0{{end}}</div>
+        </div>
+
+        <!-- Form tersembunyi -->
+        <form id="formHitung" action="/hitung" method="POST">
+            <input type="hidden" name="ekspresi" id="inputEkspresi"/>
+        </form>
+
+        <!-- Tombol -->
+        <div class="area-tombol">
+            <div class="tombol-grid">
+                <button class="tombol operator" onclick="resetKalkulator()">DEL</button>
+                <button class="tombol operator" onclick="hapus()">⌫</button>
+                <button class="tombol operator" onclick="input('%')">%</button>
+                <button class="tombol operator" onclick="input('/')">÷</button>
+
+                <button class="tombol" onclick="input('1')">1</button>
+                <button class="tombol" onclick="input('2')">2</button>
+                <button class="tombol" onclick="input('3')">3</button>
+                <button class="tombol operator" onclick="input('*')">×</button>
+
+                <button class="tombol" onclick="input('4')">4</button>
+                <button class="tombol" onclick="input('5')">5</button>
+                <button class="tombol" onclick="input('6')">6</button>
+                <button class="tombol operator" onclick="input('+')">+</button>
+
+                <button class="tombol" onclick="input('7')">7</button>
+                <button class="tombol" onclick="input('8')">8</button>
+                <button class="tombol" onclick="input('9')">9</button>
+                <button class="tombol operator" onclick="input('-')">−</button>
+
+                <button class="tombol hasil" onclick="hitung()">RESULT</button>
+                <button class="tombol" onclick="input('0')">0</button>
+                <button class="tombol" onclick="input('.')">.</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let ekspresi = "";
+
+        function input(nilai) {
+            ekspresi += nilai;
+            document.getElementById("tampilan").innerText = ekspresi;
+            document.getElementById("ekspresi").innerText = "";
+        }
+
+        function resetKalkulator() {
+            ekspresi = "";
+            document.getElementById("tampilan").innerText = "0";
+            document.getElementById("ekspresi").innerText = "";
+        }
+
+        function hapus() {
+            ekspresi = ekspresi.slice(0, -1);
+            document.getElementById("tampilan").innerText = ekspresi || "0";
+        }
+
+        function hitung() {
+            document.getElementById("inputEkspresi").value = ekspresi;
+            document.getElementById("ekspresi").innerText = ekspresi;
+            document.getElementById("formHitung").submit();
+        }
+    </script>
+</body>
+</html>
